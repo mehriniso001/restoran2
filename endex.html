@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aurora Bistro — Premium Dining</title>
+    <style>
+        :root {
+            --gold: #d4a048;
+            --dark-gold: #b07a2a;
+            --bg-dark: #1a0f0a;
+            --card-bg: rgba(30, 18, 12, 0.95);
+            --text-light: #f3e9d2;
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; font-family: 'Cinzel', Georgia, serif; color: var(--text-light); background: var(--bg-dark); scroll-behavior: smooth; overflow-x: hidden; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a0f0a; }
+        ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 10px; }
+
+        .page { display: none; min-height: 100vh; animation: fadeIn 0.8s ease forwards; }
+        .page.active { display: flex; flex-direction: column; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(1.02); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ---------- NAVIGATION ---------- */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            padding: 1.5rem 10%; display: flex; justify-content: space-between; align-items: center;
+            background: linear-gradient(to bottom, rgba(26,15,10,0.9), transparent);
+            backdrop-filter: blur(5px);
+        }
+        .nav-logo { font-size: 1.5rem; color: var(--gold); font-weight: bold; text-decoration: none; letter-spacing: 2px; }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a { color: var(--text-light); text-decoration: none; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; transition: var(--transition); }
+        .nav-links a:hover { color: var(--gold); }
+
+        /* ---------- LANDING ---------- */
+        #landing {
+            align-items: center; justify-content: center; text-align: center; padding: 2rem;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                        url('https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1600&q=80') center/cover;
+        }
+        .hero-content { max-width: 800px; z-index: 2; }
+        .hero-title { font-size: clamp(3rem, 8vw, 5.5rem); margin-bottom: 1rem; color: #fff; }
+        .hero-title span { color: var(--gold); }
+        .btn-gold {
+            display: inline-block; padding: 1.2rem 3rem; background: var(--gold); color: #1a0f0a;
+            text-decoration: none; border-radius: 0; font-weight: bold; text-transform: uppercase;
+            letter-spacing: 2px; transition: var(--transition); border: 1px solid var(--gold);
+            cursor: pointer; margin-top: 2rem;
+        }
+        .btn-gold:hover { background: transparent; color: var(--gold); transform: translateY(-5px); box-shadow: 0 10px 20px rgba(212,160,72,0.2); }
+
+        /* ---------- FORM STYLES ---------- */
+        #register {
+            background: url('https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?auto=format&fit=crop&w=1600&q=80') center/cover;
+            justify-content: center; align-items: center;
+        }
+        .glass-card {
+            background: var(--card-bg); padding: 3rem; border: 1px solid rgba(212,160,72,0.2);
+            width: 100%; max-width: 450px; position: relative;
+        }
+        .input-group { margin-bottom: 1.5rem; position: relative; }
+        .input-group label { display: block; font-size: 0.7rem; color: var(--gold); margin-bottom: 0.5rem; text-transform: uppercase; }
+        .input-group input {
+            width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(212,160,72,0.3);
+            padding: 1rem; color: white; transition: var(--transition);
+        }
+        .input-group input:focus { outline: none; border-color: var(--gold); background: rgba(0,0,0,0.5); }
+        .error-msg { color: #ff6b6b; font-size: 0.75rem; margin-top: 0.3rem; height: 15px; }
+
+        /* ---------- MENU ---------- */
+        #menu { padding: 8rem 10% 4rem; }
+        .section-title { text-align: center; margin-bottom: 4rem; }
+        .section-title h2 { font-size: 3rem; color: var(--gold); }
+        .menu-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2.5rem;
+        }
+        .menu-card {
+            background: #231610; border-bottom: 3px solid transparent; transition: var(--transition);
+        }
+        .menu-card:hover { transform: translateY(-10px); border-color: var(--gold); }
+        .menu-img { width: 100%; height: 250px; object-fit: cover; filter: grayscale(30%); transition: 0.5s; }
+        .menu-card:hover .menu-img { filter: grayscale(0%); }
+        .menu-info { padding: 1.5rem; }
+        .menu-info h3 { color: var(--gold); margin-bottom: 0.5rem; }
+        .price { color: var(--gold); font-weight: bold; margin-top: 1rem; display: block; }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed; bottom: 20px; right: 20px; padding: 1rem 2rem;
+            background: var(--gold); color: #000; border-radius: 5px;
+            transform: translateY(100px); transition: 0.5s; z-index: 10000;
+        }
+        #toast.show { transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero-title { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast">Xabar!</div>
+
+    <nav>
+        <a href="#" class="nav-logo" onclick="goTo('landing')">AURORA</a>
+        <div class="nav-links">
+            <a href="#" onclick="goTo('landing')">Bosh sahifa</a>
+            <a href="#" onclick="goTo('menu')">Menyu</a>
+            <a href="#" onclick="goTo('register')" id="navReg">Band qilish</a>
+            <a href="#" onclick="logout()" id="navLogout" style="display:none">Chiqish</a>
+        </div>
+    </nav>
+
+    <!-- 1. LANDING PAGE -->
+    <section id="landing" class="page active">
+        <div class="hero-content">
+            <h1 class="hero-title">Nozik Ta'mlar <span>Ziyofati</span></h1>
+            <p>1998-yildan buyon eng sara mahsulotlar va olovli an'analar maskani.</p>
+            <button class="btn-gold" onclick="checkAccess()">Hozir band qiling</button>
+        </div>
+    </section>
+
+    <!-- 2. REGISTRATION PAGE -->
+    <section id="register" class="page">
+        <div class="glass-card">
+            <h2 style="margin-bottom: 2rem; color: var(--gold); text-align: center;">Tizimga kirish</h2>
+            <form id="authForm">
+                <div class="input-group">
+                    <label>To'liq ismingiz</label>
+                    <input type="text" id="userName" placeholder="John Doe">
+                    <div class="error-msg" id="nameErr"></div>
+                </div>
+                <div class="input-group">
+                    <label>Email yoki Telefon</label>
+                    <input type="text" id="userContact" placeholder="example@mail.com">
+                    <div class="error-msg" id="contactErr"></div>
+                </div>
+                <div class="input-group">
+                    <label>Parol yaratish</label>
+                    <input type="password" id="userPass" placeholder="******">
+                    <div class="error-msg" id="passErr"></div>
+                </div>
+                <button type="submit" class="btn-gold" style="width: 100%;">Davom etish</button>
+            </form>
+            <p style="margin-top: 1.5rem; text-align: center; font-size: 0.8rem; cursor: pointer;" onclick="goTo('landing')">← Qaytish</p>
+        </div>
+    </section>
+
+    <!-- 3. MENU PAGE -->
+    <section id="menu" class="page">
+        <div class="section-title">
+            <h2 id="welcomeUser">Oshpaz Tavsiyasi</h2>
+            <p>Mavsumiy yangiliklar va klassik ta'mlar</p>
+        </div>
+        <div class="menu-grid" id="menuContainer"></div>
+    </section>
+
+    <script>
+        // --- DATABASE (Local Storage Simulation) ---
+        const DB_KEY = 'aurora_bistro_user';
+
+        // --- NAVIGATION LOGIC ---
+        function goTo(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+            updateNav();
+        }
+
+        function updateNav() {
+            const user = JSON.parse(localStorage.getItem(DB_KEY));
+            if(user) {
+                document.getElementById('navReg').style.display = 'none';
+                document.getElementById('navLogout').style.display = 'block';
+                document.getElementById('welcomeUser').textContent = `Xush kelibsiz, ${user.name}!`;
+            } else {
+                document.getElementById('navReg').style.display = 'block';
+                document.getElementById('navLogout').style.display = 'none';
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function checkAccess() {
+            const user = localStorage.getItem(DB_KEY);
+            user ? goTo('menu') : goTo('register');
+        }
+
+        function logout() {
+            localStorage.removeItem(DB_KEY);
+            showToast("Tizimdan chiqildi");
+            goTo('landing');
+        }
+
+        // --- AUTHENTICATION (BACKEND LOGIC) ---
+        document.getElementById('authForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('userName').value.trim();
+            const contact = document.getElementById('userContact').value.trim();
+            const pass = document.getElementById('userPass').value;
+
+            // Simple Validation
+            let valid = true;
+            if(name.length < 3) { document.getElementById('nameErr').textContent = "Ism juda qisqa"; valid = false; }
+            if(!contact.includes('@') && contact.length < 7) { document.getElementById('contactErr').textContent = "Email yoki raqam xato"; valid = false; }
+            if(pass.length < 6) { document.getElementById('passErr').textContent = "Parol kamida 6 ta belgi"; valid = false; }
+
+            if(valid) {
+                // Backend Simulation: Save to LocalStorage
+                const userData = { name, contact, joined: new Date().toISOString() };
+                localStorage.setItem(DB_KEY, JSON.stringify(userData));
+                
+                showToast("Muvaffaqiyatli ro'yxatdan o'tdingiz!");
+                setTimeout(() => goTo('menu'), 1000);
+            }
+        });
+
+        // --- MENU DATA ---
+        const menuData = [
+            { id: 1, title: "Oltin Risotto", price: "85,000", img: "https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=800" },
+            { id: 2, title: "Qirollik Steyki", price: "150,000", img: "https://images.unsplash.com/photo-1558030006-450675393462?w=800" },
+            { id: 3, title: "Truffle Pasta", price: "95,000", img: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=800" },
+            { id: 4, title: "Losos Tartar", price: "110,000", img: "https://images.unsplash.com/photo-1565299543923-37dd37887442?w=800" },
+            { id: 5, title: "Qo'zi go'shti (Dimlama)", price: "135,000", img: "https://images.unsplash.com/photo-1544025162-d76694265947?w=800" },
+            { id: 6, title: "Shokoladli Lava", price: "45,000", img: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800" }
+        ];
+
+        function renderMenu() {
+            const container = document.getElementById('menuContainer');
+            container.innerHTML = menuData.map(item => `
+                <div class="menu-card">
+                    <img src="${item.img}" class="menu-img" alt="${item.title}">
+                    <div class="menu-info">
+                        <h3>${item.title}</h3>
+                        <p>Eng sara ingredientlardan tayyorlangan maxsus taom.</p>
+                        <span class="price">${item.price} UZS</span>
+                        <button class="btn-gold" style="padding: 0.5rem 1rem; font-size: 0.6rem; margin-top: 1rem;">Buyurtma</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- INITIALIZE ---
+        window.onload = () => {
+            renderMenu();
+            updateNav();
+            // Agar foydalanuvchi allaqachon kirgan bo'lsa, menyuni ko'rsatish
+            if(localStorage.getItem(DB_KEY)) goTo('menu');
+        };
+    </script>
+</body>
+</html>
